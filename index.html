@@ -44,15 +44,17 @@ button,.b{font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;min
 #box{position:relative;width:min(100vw,100vh*9/16);width:min(100vw,100dvh*9/16);aspect-ratio:9/16}#box video{width:100%;height:100%;display:block;background:#000}
 #pl button,#pl .b{background:rgb(0 0 0/.72);color:#fff;border:2px solid rgb(255 255 255/.75);min-width:48px;padding:0 10px;font-size:15px}
 #close{position:absolute;top:1.2%;right:10px;border-radius:50%;padding:0!important}
-.bar{position:absolute;left:10px;right:10px;bottom:6%;display:flex;gap:7px}.bar #dl{margin-left:auto;background:var(--y);color:var(--k);border-color:var(--k)}#pl button[hidden]{display:none}
+.bar{position:absolute;left:10px;right:10px;bottom:6%;display:flex;gap:7px}#pl .bar button{white-space:nowrap}@media(max-width:400px){.bar{gap:5px!important}#pl .bar button{font-size:14px;min-width:44px;padding:0 7px}}.bar #dl{margin-left:auto;background:var(--y);color:var(--k);border-color:var(--k)}#pl button[hidden]{display:none}
 #seek{position:absolute;left:0;right:0;bottom:0;height:22px;cursor:pointer;display:flex;align-items:flex-end}#seek i{display:block;height:6px;width:0;background:var(--r)}
-#sheet{position:absolute;left:10px;right:10px;bottom:calc(6% + 58px);display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));background:rgb(0 0 0/.9);padding:12px;border-radius:14px}#sheet[hidden]{display:none}
+#sheet{position:absolute;left:10px;right:10px;bottom:calc(6% + 58px);display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));background:rgb(0 0 0/.9);padding:12px;border-radius:14px}#sheet[hidden],#how[hidden],#how [hidden]{display:none!important}
+#how{position:absolute;left:10px;right:10px;bottom:calc(6% + 58px);display:grid;gap:10px;background:rgb(0 0 0/.94);color:#fff;padding:16px;border-radius:14px}#ht{font-size:17px;font-weight:700;line-height:1.6;white-space:pre-line}#pl #ok{background:var(--y);color:var(--k);border-color:var(--k)}#ok:disabled{opacity:.6}
 #msg{position:absolute;left:0;right:0;bottom:calc(6% + 60px);margin:auto;width:fit-content;max-width:90%;background:#000;color:#fff;padding:6px 14px;border-radius:8px;font-size:15px;font-weight:700}#msg:empty{display:none}
 </style>
 <div id="pl" role="dialog" aria-modal="true" aria-label="動画" hidden><div id="box"><video id="vid" playsinline preload="auto"></video>
 <button id="close" aria-label="閉じる">✕</button><p id="msg" role="status"></p>
-<div id="sheet" hidden><a class="b" id="sx" target="_blank" rel="noopener">Xで広める</a><a class="b" id="sl" target="_blank" rel="noopener">LINEで送る</a><a class="b" id="xp" target="_blank" rel="noopener">Xの投稿を見る</a><button id="copy">リンクをコピー</button></div>
-<div class="bar"><button id="prev" aria-label="前の動画">前</button><button id="play">停止</button><button id="next" aria-label="次の動画">次</button><button id="share" aria-expanded="false">共有</button><button id="dl" hidden>ダウンロード</button></div>
+<div id="sheet" hidden><a class="b" id="sx" target="_blank" rel="noopener">X</a><button data-app="Instagram">Instagram</button><button data-app="TikTok">TikTok</button><a class="b" id="sf" target="_blank" rel="noopener">Facebook</a><a class="b" id="sl" target="_blank" rel="noopener">LINE</a><a class="b" id="xp" target="_blank" rel="noopener">Xの投稿を見る</a></div>
+<div id="how" role="group" aria-label="動画を渡す" hidden><p id="ht"></p><button id="ok"></button><a class="b" id="site" target="_blank" rel="noopener"></a><button id="no">やめる</button></div>
+<div class="bar"><button id="prev" aria-label="前の動画">前</button><button id="play">停止</button><button id="next" aria-label="次の動画">次</button><button id="share" aria-expanded="false">拡散</button><button id="dl" hidden>ダウンロード</button></div>
 <div id="seek"><i id="pos"></i></div></div></div>
 <script>
 {
@@ -60,16 +62,18 @@ const URL_='https://nande-tokoso.github.io/';
 const G=[['そもそも、なんでやるの？',1,5],['くらしとお金は、どうなるの？',6,10],['4つの区と、みんなの1票',11,15]];
 // 見出しは1行に収める（全角9文字まで）
 const V=['社長が2人いたら？','なんで大阪だけ？','なんで3回目？','なんで大阪都？','約束じゃダメ？','困らないの？','税金は上がる？','このままで大丈夫？','いくらかかる？','ムダが増える？','4つの区は何する？','差が出ない？','名前を変えただけ？','反対の心配は？','1票で変わる？'];
-const $=i=>document.getElementById(i),z=n=>String(n).padStart(2,'0'),pl=$('pl'),vid=$('vid');let cur=0,P={},full=false,save=null,tm;
+const $=i=>document.getElementById(i),z=n=>String(n).padStart(2,'0'),pl=$('pl'),vid=$('vid');let cur=0,P={},full=false,tm;
 const ids=()=>Object.keys(P).map(Number).sort((a,b)=>a-b);
 function draw(){const first=V.findIndex((v,i)=>!P[i+1])+1;$('list').innerHTML=G.map(([t,a,b])=>`<section class="band g"><h2>${t}</h2>${ids().length&&first>=a&&first<=b?'<p class="chg">※「coming soon」の動画は、題名や内容が変わることがあります。</p>':''}<div class="grid">${V.slice(a-1,b).map((v,i)=>{const n=a+i;return P[n]?`<button class="card" data-n="${n}"><img src="t/${z(n)}.jpg" alt="" loading="lazy" width="540" height="720"><h3>${v}</h3></button>`:`<div class="card"><div class="soon"><b>coming<br>soon</b></div><h3>${v}</h3></div>`}).join('')}</div></section>`).join('')}
 const say=(t,ms=2500)=>{$('msg').textContent=t;clearTimeout(tm);if(t)tm=setTimeout(()=>$('msg').textContent='',ms)};
 const sheet=o=>{$('sheet').hidden=!o;$('share').setAttribute('aria-expanded',o)};
 function show(n,play){
- cur=n;const link=URL_+'#v'+n,I=ids();sheet(false);say('');
+ cur=n;const link=URL_+'#v'+n,I=ids();sheet(false);$('how').hidden=true;say('');
  vid.poster=`t/${z(n)}.jpg`;vid.src=`v/${z(n)}.mp4`;$('pos').style.width=0;
  $('prev').disabled=n===I[0];$('next').disabled=n===I.at(-1);for(const b of['prev','next'])$(b).style.opacity=$(b).disabled?.35:1;
- $('sx').href='https://x.com/intent/post?text='+encodeURIComponent(`大阪都構想「${V[n-1]}」\n#なんで都構想 #大阪副首都構想\n`)+'&url='+encodeURIComponent(link);
+ // Xは元の投稿を引用する形。タイムラインで動画がそのまま見える
+ $('sx').href='https://x.com/intent/post?text='+encodeURIComponent(`大阪都構想「${V[n-1]}」\n#なんで都構想 #大阪副首都構想\n`)+'&url='+encodeURIComponent(P[n]);
+ $('sf').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(link);
  $('sl').href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(link);$('xp').href=P[n];
  pl.hidden=false;document.body.style.overflow='hidden';if(play)vid.play().catch(()=>{});
 }
@@ -79,21 +83,33 @@ const step=d=>{const I=ids(),n=I[I.indexOf(cur)+d];if(n)go(n);else if(d>0)say('�
 function shut(){vid.pause();pl.hidden=true;document.body.style.overflow='';history.replaceState(null,'','#top');cur=0;if(document.fullscreenElement)document.exitFullscreen();full=false}
 const tog=()=>vid.paused?vid.play().catch(()=>{}):vid.pause();
 $('list').onclick=e=>{const c=e.target.closest('[data-n]');if(c)open_(+c.dataset.n)};
-$('start').onclick=()=>ids().length&&open_(ids()[0]);$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);$('close').onclick=shut;$('play').onclick=vid.onclick=tog;$('share').onclick=()=>sheet($('sheet').hidden);
-vid.onplay=()=>$('play').textContent='停止';vid.onpause=()=>$('play').textContent='再生';vid.onended=()=>step(1);
+$('start').onclick=()=>ids().length&&open_(ids()[0]);$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);$('close').onclick=shut;$('play').onclick=vid.onclick=tog;$('share').onclick=()=>{$('how').hidden=true;sheet($('sheet').hidden)};
+vid.onplay=()=>$('play').textContent='停止';vid.onpause=()=>$('play').textContent='再生';vid.onended=()=>{if($('sheet').hidden&&$('how').hidden)step(1)};
 vid.ontimeupdate=()=>$('pos').style.width=100*vid.currentTime/(vid.duration||1)+'%';
 $('seek').onclick=e=>{const r=$('seek').getBoundingClientRect();vid.currentTime=(e.clientX-r.left)/r.width*(vid.duration||0)};
 document.addEventListener('fullscreenchange',()=>{if(full&&!document.fullscreenElement&&!pl.hidden)shut()});
 document.addEventListener('keydown',e=>{if(pl.hidden)return;if(e.key==='Escape')shut();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
-$('copy').onclick=()=>{const l=URL_+'#v'+cur;sheet(false);navigator.clipboard.writeText(l).then(()=>say('コピーしました'),()=>say(l,9000))};
 const name=()=>`大阪都構想_${V[cur-1].replace('？','')}.mp4`;
-$('dl').onclick=async()=>{
- if(!save){const a=document.createElement('a');a.href=`v/${z(cur)}.mp4`;a.download=name();a.click();return}
- const f=name();say('準備しています…',20000);
- try{const r=await fetch(`v/${z(cur)}.mp4`);if(!r.ok)throw 0;await save.save({filename:f,data:await r.blob()});say('保存しました')}catch{say('保存できませんでした')}
+const ua=navigator.userAgent,ios=/iP(hone|ad|od)/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1),phone=ios||/Android/.test(ua);
+const canFile=()=>{try{return phone&&navigator.canShare({files:[new File(['a'],'a.mp4',{type:'video/mp4'})]})}catch{return false}};
+const down=()=>{const a=document.createElement('a');a.href=`v/${z(cur)}.mp4`;a.download=name();a.click()};
+const APP={Instagram:'https://www.instagram.com/',TikTok:'https://www.tiktok.com/upload'};
+// ブラウザはカメラロールへ直接書けないので、スマホの共有画面に動画ファイルを渡す。押した直後でないと開けないため、先に読み込んでから押してもらう
+function how(text,label,run,app){vid.pause();sheet(false);say('');$('ht').textContent=text;$('ok').textContent=label;$('ok').disabled=false;$('ok').onclick=run;$('site').hidden=!app;if(app){$('site').textContent=app+'を開く';$('site').href=APP[app]}$('how').hidden=false}
+async function give(text,label){
+ const n=cur,nm=name();how(text,'動画を準備しています…',null);$('ok').disabled=true;
+ try{const r=await fetch(`v/${z(n)}.mp4`);if(!r.ok)throw 0;const f=new File([await r.blob()],nm,{type:'video/mp4'});if(cur!==n||$('how').hidden)return;
+  $('ok').textContent=label;$('ok').disabled=false;$('ok').onclick=()=>navigator.share({files:[f]}).then(()=>$('how').hidden=true,e=>{if(e.name!=='AbortError'){$('how').hidden=true;down()}});
+ }catch{if(cur===n){$('how').hidden=true;say('読み込めませんでした。もう一度押してください',5000)}}
+}
+$('no').onclick=()=>$('how').hidden=true;
+for(const b of document.querySelectorAll('[data-app]'))b.onclick=()=>{const a=b.dataset.app;canFile()?give(`次の画面で「${a}」を選んでください。\n※アプリが入っている時だけ出ます`,'アプリを選ぶ'):how(`動画をダウンロードして、${a}に投稿してください。`,'ダウンロード',down,a)};
+$('dl').onclick=()=>{
+ if(ios&&canFile())return give('次の画面で「ビデオを保存」を押すと、カメラロール（写真アプリ）に入ります。','保存へ進む');
+ down();
+ if(ios)say('Safariで開くと、カメラロールに保存できます',8000);else if(phone)say('写真アプリの「ダウンロード」に入ります',7000);
 };
-// Claudeのページでは保存機能がある時だけ、普通のサイトではいつでもボタンを出す
-if(window.claude?.use)claude.use('downloads').then(d=>{save=d;$('dl').hidden=!d});else $('dl').hidden=false;
+$('dl').hidden=false;
 const route=()=>{const m=/^#v(\d+)$/.exec(location.hash);if(m&&P[m[1]]&&+m[1]!==cur)show(+m[1],false)};
 addEventListener('hashchange',route);
 draw();fetch('posted.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{for(const[n,u]of Object.entries(j))if(V[n-1]&&/^https:\/\/x\.com\/3ryota3\/status\/\d+$/.test(u))P[n]=u;draw();route()});
