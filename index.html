@@ -61,7 +61,7 @@ button,.b{font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;min
 const URL_='https://nande-tokoso.github.io/';
 const G=[['そもそも、なんでやるの？',1,5],['くらしとお金は、どうなるの？',6,10],['4つの区と、みんなの1票',11,15]];
 // 見出しは1行に収める（全角9文字まで）
-const V=['社長が2人いたら？','なんで大阪だけ？','なんで3回目？','なんで大阪都？','約束じゃダメ？','困らないの？','税金は上がる？','このままで大丈夫？','いくらかかる？','ムダが増える？','4つの区は何する？','差が出ない？','名前を変えただけ？','反対の心配は？','1票で変わる？'];
+const V=['社長が2人いたら？','なんで大阪だけ？','なんで3回目？','なんで大阪都？','約束じゃダメ？','困らないの？','税金は上がる？','このままで大丈夫？','いくらかかる？','ムダが増える？','4つの区は何する？','差が出ない？','名前を変えただけ？','いいことばっかり？','1票で変わる？'];
 const $=i=>document.getElementById(i),z=n=>String(n).padStart(2,'0'),pl=$('pl'),vid=$('vid');let cur=0,P={},full=false,tm;
 const ids=()=>Object.keys(P).map(Number).sort((a,b)=>a-b);
 function draw(){const first=V.findIndex((v,i)=>!P[i+1])+1;$('list').innerHTML=G.map(([t,a,b])=>`<section class="band g"><h2>${t}</h2>${ids().length&&first>=a&&first<=b?'<p class="chg">※「coming soon」の動画は、題名や内容が変わることがあります。</p>':''}<div class="grid">${V.slice(a-1,b).map((v,i)=>{const n=a+i;return P[n]?`<button class="card" data-n="${n}"><img src="t/${z(n)}.jpg" alt="" loading="lazy" width="540" height="720"><h3>${v}</h3></button>`:`<div class="card"><div class="soon"><b>coming<br>soon</b></div><h3>${v}</h3></div>`}).join('')}</div></section>`).join('')}
